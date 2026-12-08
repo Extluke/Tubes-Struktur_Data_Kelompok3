@@ -203,7 +203,14 @@ void loadDummyData(BinTree &T, QueueInspeksi &Q, StackRiwayat &S) {
     insertNodePenyewa(T, n5);
 
     /* Dummy Data Queue Inspeksi (Alat yang baru saja dikembalikan dan menunggu pembersihan) */
-    infotypeQueue q1 = {"Gilang Ramadhan", "1x Carrier 60L, 2x Matras Alumunium", "Menunggu Cek"};
+    infotypeQueue q1 = {
+        "Gilang Ramadhan",
+        "1x Carrier 60L, 2x Matras Alumunium",
+        "Menunggu Cek & Cuci",
+        "Hiking/Pendakian",
+        3,
+        165000
+    };
     enQueue(Q, alokasiQueue(q1));
 
     /* Dummy Data Stack Riwayat (Transaksi yang telah selesai sebelumnya) */
@@ -224,7 +231,7 @@ void menuTambahUpdate(BinTree &T) {
         cout << "       1. KELOLA DATA PENYEWAAN (TAMBAH & UPDATE)      \n";
         cout << "=======================================================\n";
         cout << " 1. Tambah Penyewa Baru ke BST\n";
-        cout << " 2. Tambah Perlengkapan Outdoor ke Penyewa (MLL)\n";
+        cout << " 2. Tambah Perlengkapan Outdoor ke Penyewa (Singly Linked List)\n";
         cout << " 3. Update Durasi Sewa Penyewa\n";
         cout << " 4. Update Kategori Paket Penyewa\n";
         cout << " 0. Kembali ke Menu Utama\n";
@@ -321,6 +328,7 @@ void menuTraversal(BinTree T) {
         cout << " 0. Kembali ke Menu Utama\n";
         cout << "=======================================================\n";
         subPilih = inputMenuChoice("Pilih sub-menu [0-4]: ", 0, 4);
+        if (subPilih == 0) break;
 
         if (isEmptyTree(T)) {
             cout << "\n[INFO] Tree penyewaan masih kosong! Belum ada data penyewa.\n";
@@ -402,7 +410,7 @@ void menuHapus(BinTree &T) {
         cout << " 1. Hapus Node Penyewa dari BST\n";
         cout << " 2. Reset Durasi Sewa Penyewa Tertentu (Menjadi 0)\n";
         cout << " 3. Reset Durasi Sewa Berdasarkan Batas Durasi\n";
-        cout << " 4. Hapus Satu Alat dari Daftar Sewa Penyewa (MLL)\n";
+        cout << " 4. Hapus Satu Alat dari Daftar Sewa Penyewa (Singly Linked List)\n";
         cout << " 0. Kembali ke Menu Utama\n";
         cout << "=======================================================\n";
         subPilih = inputMenuChoice("Pilih sub-menu [0-4]: ", 0, 4);
@@ -431,16 +439,19 @@ void menuHapus(BinTree &T) {
     }
 }
 
-/* Menu 5: Proses Pengembalian Barang (Integrasi BST -> Queue Inspeksi & Stack Riwayat) */
-void menuPengembalian(BinTree &T, QueueInspeksi &Q, StackRiwayat &S) {
+/* I.S. T dan Q terdefinisi
+   F.S. Data penyewa yang mengembalikan barang dipindahkan dari BST ke Queue Inspeksi (FIFO).
+        Transaksi akan diarsipkan ke Stack Riwayat setelah selesai diinspeksi (DeQueue) di Menu 6 */
+void menuPengembalian(BinTree &T, QueueInspeksi &Q) {
     cout << "\n========================================================================\n";
-    cout << "     PROSES PENGEMBALIAN BARANG (INTEGRASI BST -> QUEUE & STACK)        \n";
+    cout << "       PROSES PENGEMBALIAN BARANG (ALUR: BST -> QUEUE INSPEKSI)         \n";
     cout << "========================================================================\n";
     cout << "Alur Kerja Sistem:\n";
     cout << " 1. Data penyewa dicari di sistem aktif (BST).\n";
-    cout << " 2. Rincian alat dimasukkan ke Queue Inspeksi & Pencucian (FIFO).\n";
-    cout << " 3. Riwayat transaksi dihitung dan dicatat ke Stack Riwayat (LIFO).\n";
-    cout << " 4. Data penyewa aktif dikeluarkan dari BST.\n";
+    cout << " 2. Rincian alat & tagihan dimasukkan ke Queue Inspeksi & Pencucian (FIFO).\n";
+    cout << " 3. Data penyewa aktif dikeluarkan dari BST.\n";
+    cout << " 4. Transaksi akan otomatis masuk ke Stack Riwayat setelah selesai\n";
+    cout << "    diinspeksi/dicuci (DeQueue) pada Menu 6.\n";
     cout << "------------------------------------------------------------------------\n";
 
     string nama = inputString("Masukkan Nama Penyewa yang mengembalikan barang: ", "Nama penyewa");
@@ -465,44 +476,42 @@ void menuPengembalian(BinTree &T, QueueInspeksi &Q, StackRiwayat &S) {
         return;
     }
 
-    /* 1. Masukkan ke Queue Inspeksi (FIFO) */
+    /* 1. Masukkan data lengkap ke Queue Inspeksi (FIFO) */
     infotypeQueue infoQ;
     infoQ.namaPenyewa = P->info.namaPenyewa;
     infoQ.ringkasanAlat = ringkasan;
     infoQ.statusCek = "Menunggu Cek & Cuci";
+    infoQ.kategoriPaket = P->info.kategoriPaket;
+    infoQ.durasiSewa = P->info.durasiSewa;
+    infoQ.totalBiaya = totalBiaya;
     enQueue(Q, alokasiQueue(infoQ));
 
-    /* 2. Masukkan ke Stack Riwayat Transaksi (LIFO) */
-    infotypeStack infoS;
-    infoS.namaPenyewa = P->info.namaPenyewa;
-    infoS.kategoriPaket = P->info.kategoriPaket;
-    infoS.durasiSewa = P->info.durasiSewa;
-    infoS.totalBiaya = totalBiaya;
-    push(S, alokasiStack(infoS));
-
-    /* 3. Hapus penyewa dari BST */
+    /* 2. Hapus penyewa dari BST */
     string namaHapus = P->info.namaPenyewa;
     deleteNodePenyewa(T, namaHapus);
 
     cout << "\n========================================================================\n";
-    cout << "         PENGEMBALIAN & PENYELESAIAN TRANSAKSI BERHASIL DIPROSES        \n";
+    cout << "         PENGEMBALIAN BARANG BERHASIL DIPROSES KE QUEUE INSPEKSI        \n";
     cout << "========================================================================\n";
-    cout << " [1] Perlengkapan terdaftar di Queue Inspeksi untuk dibersihkan teknisi.\n";
-    cout << " [2] Transaksi sebesar Rp " << totalBiaya << " telah diarsipkan ke Stack Riwayat.\n";
-    cout << " [3] Node penyewa aktif telah dihapus dari BST.\n";
+    cout << " [1] Perlengkapan terdaftar di Queue Inspeksi untuk dicek & dicuci.\n";
+    cout << " [2] Node penyewa aktif telah dihapus dari BST.\n";
+    cout << " [3] Transaksi sebesar Rp " << totalBiaya << " akan otomatis dicatat ke Stack\n";
+    cout << "     Riwayat setelah selesai diproses (DeQueue) di Menu 6.\n";
     cout << "========================================================================\n";
     pauseTerminal();
 }
 
-/* Menu 6: Kelola Antrean Inspeksi (Queue FIFO) */
-void menuQueue(QueueInspeksi &Q) {
+/* I.S. Q dan S terdefinisi
+   F.S. Menampilkan atau memproses antrean inspeksi (FIFO). Ketika DeQueue berhasil,
+        transaksi yang telah selesai dibersihkan otomatis di-push ke Stack Riwayat (LIFO) */
+void menuQueue(QueueInspeksi &Q, StackRiwayat &S) {
     int subPilih = -1;
     while (subPilih != 0) {
         cout << "\n=======================================================\n";
         cout << "       6. KELOLA ANTREAN INSPEKSI & PENCUCIAN (FIFO)   \n";
         cout << "=======================================================\n";
         cout << " 1. Lihat Seluruh Antrean Inspeksi & Pencucian\n";
-        cout << " 2. Proses Perlengkapan Terdepan (DeQueue)\n";
+        cout << " 2. Proses Perlengkapan Terdepan (DeQueue -> Stack)\n";
         cout << " 0. Kembali ke Menu Utama\n";
         cout << "=======================================================\n";
         subPilih = inputMenuChoice("Pilih sub-menu [0-2]: ", 0, 2);
@@ -517,6 +526,18 @@ void menuQueue(QueueInspeksi &Q) {
                 adrQueue P = Nil;
                 deQueue(Q, P);
                 if (P != Nil) {
+                    /* Arsipkan transaksi yang telah selesai diinspeksi ke Stack Riwayat (LIFO) */
+                    infotypeStack infoS;
+                    infoS.namaPenyewa = P->info.namaPenyewa;
+                    infoS.kategoriPaket = P->info.kategoriPaket;
+                    infoS.durasiSewa = P->info.durasiSewa;
+                    infoS.totalBiaya = P->info.totalBiaya;
+                    push(S, alokasiStack(infoS));
+
+                    cout << "[INFO] Barang telah selesai dibersihkan & transaksi atas nama \""
+                         << P->info.namaPenyewa << "\" otomatis dicatat ke Stack Riwayat.\n";
+
+                    /* Bebaskan memori node Queue */
                     dealokasiQueue(P);
                 }
             }
@@ -628,7 +649,7 @@ int main() {
         cout << " 2. Tampilkan Data Penyewaan (Traversal BST)\n";
         cout << " 3. Pencarian Data Penyewaan\n";
         cout << " 4. Hapus Data (Penyewa / Durasi / Alat)\n";
-        cout << " 5. Proses Pengembalian Barang (Ke Queue & Stack)\n";
+        cout << " 5. Proses Pengembalian Barang (BST -> Queue Inspeksi)\n";
         cout << " 6. Kelola Antrean Inspeksi (Queue FIFO)\n";
         cout << " 7. Riwayat Transaksi Selesai (Stack LIFO)\n";
         cout << " 8. Laporan & Statistika\n";
@@ -650,10 +671,10 @@ int main() {
                 menuHapus(T);
                 break;
             case 5:
-                menuPengembalian(T, Q, S);
+                menuPengembalian(T, Q);
                 break;
             case 6:
-                menuQueue(Q);
+                menuQueue(Q, S);
                 break;
             case 7:
                 menuStack(S);

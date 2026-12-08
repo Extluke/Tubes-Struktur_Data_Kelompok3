@@ -10,6 +10,8 @@ using namespace std;
 
 /* ========================================================================= */
 /*                          DEFINISI TIPE DATA & STRUKTUR                    */
+/*  Arsitektur: Binary Search Tree (BST) dengan Child Singly Linked List     */
+/*  (Bagian dari 4 Kompetensi Utama: BST, Singly Linked List, Queue, Stack)  */
 /* ========================================================================= */
 
 /* --- ADT Perlengkapan Outdoor (Child Singly Linked List) --- */
@@ -41,7 +43,7 @@ typedef struct NodePenyewa *adrPenyewa;
 
 struct NodePenyewa {
     infotypePenyewa info; /* Informasi data penyewa */
-    ListAlat daftarAlat;  /* Sub-list (MLL) berisi perlengkapan yang disewa */
+    ListAlat daftarAlat;  /* Child Singly Linked List berisi perlengkapan yang disewa */
     adrPenyewa left;      /* Subtree kiri (namaPenyewa lebih kecil) */
     adrPenyewa right;     /* Subtree kanan (namaPenyewa lebih besar) */
 };
@@ -132,15 +134,12 @@ void updateKategori(BinTree &T, string nama, string kategoriBaru);
 
 /* I.S. P terdefinisi (tidak Nil)
    F.S. Menampilkan informasi detail penyewa secara rapi dan seragam berbingkai garis pemisah,
-        meliputi Nama, Kategori Paket, Durasi Sewa, Rincian Daftar Alat (MLL), dan Estimasi Total Biaya */
+        meliputi Nama, Kategori Paket, Durasi Sewa, Rincian Daftar Alat (Child Singly Linked List),
+        dan Estimasi Total Biaya */
 void printDetailPenyewa(adrPenyewa P);
 
-/* I.S. P terdefinisi (tidak Nil)
-   F.S. Menampilkan informasi penyewa (memanggil printDetailPenyewa) */
-void printPenyewa(adrPenyewa P);
-
 /* I.S. L terdefinisi (mungkin kosong)
-   F.S. Menampilkan seluruh data alat yang ada di ListAlat L ke layar */
+   F.S. Menampilkan seluruh data alat yang ada di Child Singly Linked List L ke layar */
 void printListAlat(ListAlat L);
 
 /* I.S. T terdefinisi (mungkin kosong)
@@ -230,7 +229,7 @@ void viewDanHitungByKategori(BinTree T, string kategori);
 void tampilkanStatistikDurasi(BinTree T);
 
 /* I.S. T dan targetJumlah terdefinisi
-   F.S. Menghitung jumlah node di child MLL tiap penyewa, lalu menampilkan penyewa
+   F.S. Menghitung jumlah node di Child Singly Linked List tiap penyewa, lalu menampilkan penyewa
         yang memiliki jumlah jenis perlengkapan tepat sesuai targetJumlah */
 void cariByJumlahAlat(BinTree T, int targetJumlah);
 

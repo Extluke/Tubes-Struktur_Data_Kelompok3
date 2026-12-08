@@ -105,9 +105,12 @@ void deQueue(QueueInspeksi &Q, adrQueue &P) {
         cout << "\n========================================================================\n";
         cout << "                  PROSES INSPEKSI & PENCUCIAN SELESAI                   \n";
         cout << "========================================================================\n";
-        cout << " Penyewa      : " << P->info.namaPenyewa << "\n";
-        cout << " Rincian Alat : " << P->info.ringkasanAlat << "\n";
-        cout << " Status Akhir : Selesai Bersih & Siap Disewakan Kembali\n";
+        cout << " Penyewa        : " << P->info.namaPenyewa << "\n";
+        cout << " Kategori Paket : " << P->info.kategoriPaket << "\n";
+        cout << " Durasi Sewa    : " << P->info.durasiSewa << " Hari\n";
+        cout << " Rincian Alat   : " << P->info.ringkasanAlat << "\n";
+        cout << " Total Biaya    : " << formatRupiah(P->info.totalBiaya) << "\n";
+        cout << " Status Akhir   : Selesai Bersih & Siap Disewakan Kembali\n";
         cout << "========================================================================\n";
     }
 }
@@ -133,7 +136,10 @@ void printQueue(QueueInspeksi Q) {
     while (curr != Nil) {
         cout << " Antrean ke-" << nomor << " (Posisi: " << (curr == Q.head ? "HEAD / Terdepan" : (curr == Q.tail ? "TAIL / Terakhir" : "Menunggu")) << ")\n";
         cout << "   - Nama Penyewa   : " << curr->info.namaPenyewa << "\n";
+        cout << "   - Kategori Paket : " << curr->info.kategoriPaket << "\n";
+        cout << "   - Durasi Sewa    : " << curr->info.durasiSewa << " Hari\n";
         cout << "   - Perlengkapan   : " << curr->info.ringkasanAlat << "\n";
+        cout << "   - Total Biaya    : " << formatRupiah(curr->info.totalBiaya) << "\n";
         cout << "   - Status Saat Ini: " << curr->info.statusCek << "\n";
         cout << "------------------------------------------------------------------------\n";
         nomor++;

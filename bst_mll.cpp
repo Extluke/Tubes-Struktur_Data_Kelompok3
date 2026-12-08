@@ -1,5 +1,11 @@
 #include "bst_mll.h"
 #include <iomanip>
+#include <climits>
+
+/* ========================================================================= */
+/*  IMPLEMENTASI ADT BST DENGAN CHILD SINGLY LINKED LIST (STRICTLY NO-STL)   */
+/*  Kompetensi Utama: BST, Singly Linked List, Queue, dan Stack              */
+/* ========================================================================= */
 
 /* ========================================================================= */
 /*                         FUNGSI UTILITAS BANTU INTERNAL                    */
@@ -252,56 +258,40 @@ void updateKategori(BinTree &T, string nama, string kategoriBaru) {
 
 /* I.S. P terdefinisi (tidak Nil)
    F.S. Menampilkan informasi detail penyewa secara rapi dan seragam berbingkai garis pemisah,
-        meliputi Nama, Kategori Paket, Durasi Sewa, Rincian Daftar Alat (MLL), dan Estimasi Total Biaya */
+        meliputi Nama, Kategori Paket, Durasi Sewa, Rincian Daftar Alat (Child Singly Linked List),
+        dan Estimasi Total Biaya */
 void printDetailPenyewa(adrPenyewa P) {
-    /* Logika: Cetak data node BST dan lakukan transversal iteratif pada child list (MLL) */
+    /* Logika: Cetak data node BST dan delegasikan pencetakan Child Singly Linked List ke printListAlat */
     if (P == Nil) return;
 
     cout << "------------------------------------------------------------------------\n";
     cout << " Nama Penyewa    : " << P->info.namaPenyewa << "\n";
     cout << " Kategori Paket  : " << P->info.kategoriPaket << "\n";
     cout << " Durasi Sewa     : " << P->info.durasiSewa << " Hari\n";
-    cout << " Daftar Perlengkapan (MLL):\n";
-
-    if (isEmptyListAlat(P->daftarAlat)) {
-        cout << "   (Belum ada perlengkapan yang disewa)\n";
-    } else {
-        adrAlat alat = P->daftarAlat.first;
-        int no = 1;
-        while (alat != Nil) {
-            cout << "   " << no << ". " << left << setw(25) << alat->info.namaAlat 
-                 << " | Jumlah: " << setw(3) << alat->info.jumlah << " unit"
-                 << " | Harga: " << formatRupiah(alat->info.hargaPerHari) << "/hari\n";
-            no++;
-            alat = alat->next;
-        }
-    }
-
+    cout << " Daftar Perlengkapan (Child Singly Linked List):\n";
+    printListAlat(P->daftarAlat);
     cout << " Total Kuantitas : " << hitungJumlahAlat(P->daftarAlat) << " Unit Perlengkapan (" 
          << hitungJumlahJenisAlat(P->daftarAlat) << " Jenis)\n";
     cout << " Estimasi Total  : " << formatRupiah(hitungTotalBiaya(P)) << "\n";
     cout << "------------------------------------------------------------------------\n";
 }
 
-/* I.S. P terdefinisi (tidak Nil)
-   F.S. Menampilkan informasi penyewa (memanggil printDetailPenyewa) */
-void printPenyewa(adrPenyewa P) {
-    printDetailPenyewa(P);
-}
-
 /* I.S. L terdefinisi (mungkin kosong)
-   F.S. Menampilkan seluruh data alat yang ada di ListAlat L ke layar */
+   F.S. Menampilkan seluruh data alat yang ada di Child Singly Linked List L ke layar */
 void printListAlat(ListAlat L) {
+    /* Logika: Traversal iteratif dari L.first hingga Nil pada Child Singly Linked List */
     if (isEmptyListAlat(L)) {
-        cout << "  [Daftar alat kosong]\n";
+        cout << "   (Belum ada perlengkapan yang disewa)\n";
         return;
     }
-    adrAlat p = L.first;
+    adrAlat alat = L.first;
     int no = 1;
-    while (p != Nil) {
-        cout << "  " << no++ << ". " << p->info.namaAlat 
-             << " - " << p->info.jumlah << " unit (@ " << formatRupiah(p->info.hargaPerHari) << "/hari)\n";
-        p = p->next;
+    while (alat != Nil) {
+        cout << "   " << no << ". " << left << setw(25) << alat->info.namaAlat 
+             << " | Jumlah: " << setw(3) << alat->info.jumlah << " unit"
+             << " | Harga: " << formatRupiah(alat->info.hargaPerHari) << "/hari\n";
+        no++;
+        alat = alat->next;
     }
 }
 
@@ -368,6 +358,9 @@ void printLevelOrder(BinTree T) {
             enqueueBST(Q, curr->right);
         }
     }
+
+    /* Safety cleanup memastikan tidak ada sisa node antrean bantu di heap */
+    delAllQueueBST(Q);
 }
 
 
@@ -431,7 +424,7 @@ static void helperCariAlat(BinTree T, string namaAlat, int &foundCount) {
    F.S. Menampilkan daftar nama penyewa dan jumlah unit yang menyewa perlengkapan namaAlat.
         Jika tidak ada penyewa yang meminjam alat tersebut, tampilkan pesan informasi */
 void cariByAlat(BinTree T, string namaAlat) {
-    /* Logika: Melakukan traversal In-Order untuk mengecek seluruh node BST dan child MLL masing-masing */
+    /* Logika: Melakukan traversal In-Order untuk mengecek seluruh node BST dan Child Singly Linked List masing-masing */
     cout << "\n=== HASIL PENCARIAN PENYEWA DENGAN ALAT: \"" << namaAlat << "\" ===\n";
     int count = 0;
     helperCariAlat(T, namaAlat, count);
@@ -485,27 +478,13 @@ adrPenyewa mostLeft(adrPenyewa root) {
     return curr;
 }
 
-/* I.S. T terdefinisi, nama terdefinisi
-   F.S. Jika node dengan namaPenyewa == nama ditemukan, node tersebut dihapus dari BST T
-        (menangani kasus: node daun, node 1 anak, atau node 2 anak menggunakan mostLeft successor).
-        Memori node beserta daftar alatnya didealokasikan */
-void deleteNodePenyewa(BinTree &T, string nama) {
-    /* Logika:
-       1. Jika T == Nil: node tidak ditemukan.
-       2. Jika nama < T->nama: rekursif ke subtree kiri.
-       3. Jika nama > T->nama: rekursif ke subtree kanan.
-       4. Jika cocok (node ditemukan):
-          - Kasus 1: Daun (left == Nil && right == Nil) -> dealokasiPenyewa(T), T = Nil.
-          - Kasus 2a: Hanya punya anak kanan (left == Nil) -> temp = T; T = T->right; temp->right = Nil; dealokasiPenyewa(temp).
-          - Kasus 2b: Hanya punya anak kiri (right == Nil) -> temp = T; T = T->left; temp->left = Nil; dealokasiPenyewa(temp).
-          - Kasus 3: Memiliki 2 anak:
-            * Cari successor = mostLeft(T->right).
-            * Hapus daftarAlat lama milik T (delAllAlat(T->daftarAlat)).
-            * Salin data info successor ke T.
-            * Pindahkan daftarAlat milik successor ke T (shallow copy pointer), lalu set successor->daftarAlat.first = Nil.
-            * Rekursif hapus successor dari subtree kanan: deleteNodePenyewa(T->right, succ->info.namaPenyewa). */
+/* I.S. T terdefinisi, nama terdefinisi, berhasil dan jenisKasus sembarang
+   F.S. Helper internal rekursif untuk menghapus node BST tanpa mencetak output langsung
+        (mencegah pesan ganda saat penghapusan node 2 anak memanggil rekursi hapus successor).
+        berhasil bernilai true jika node ditemukan dan dihapus, jenisKasus mencatat tipe kasus BST */
+static void helperDeleteNodePenyewa(BinTree &T, string nama, bool &berhasil, string &jenisKasus) {
     if (T == Nil) {
-        cout << "[GAGAL] Data penyewa dengan nama \"" << nama << "\" tidak ditemukan dalam pohon!\n";
+        berhasil = false;
         return;
     }
 
@@ -513,48 +492,72 @@ void deleteNodePenyewa(BinTree &T, string nama) {
     string current = toLowerStr(T->info.namaPenyewa);
 
     if (target < current) {
-        deleteNodePenyewa(T->left, nama);
+        helperDeleteNodePenyewa(T->left, nama, berhasil, jenisKasus);
     } else if (target > current) {
-        deleteNodePenyewa(T->right, nama);
+        helperDeleteNodePenyewa(T->right, nama, berhasil, jenisKasus);
     } else {
         /* Node ditemukan */
+        berhasil = true;
         if (T->left == Nil && T->right == Nil) {
             /* Kasus 1: Node Daun */
+            jenisKasus = "daun";
             dealokasiPenyewa(T);
             T = Nil;
-            cout << "[BERHASIL] Node penyewa \"" << nama << "\" (daun) berhasil dihapus.\n";
         } else if (T->left == Nil) {
             /* Kasus 2a: 1 Anak (kanan) */
+            jenisKasus = "1 anak kanan";
             adrPenyewa temp = T;
             T = T->right;
             temp->right = Nil;
             dealokasiPenyewa(temp);
-            cout << "[BERHASIL] Node penyewa \"" << nama << "\" (1 anak kanan) berhasil dihapus.\n";
         } else if (T->right == Nil) {
             /* Kasus 2b: 1 Anak (kiri) */
+            jenisKasus = "1 anak kiri";
             adrPenyewa temp = T;
             T = T->left;
             temp->left = Nil;
             dealokasiPenyewa(temp);
-            cout << "[BERHASIL] Node penyewa \"" << nama << "\" (1 anak kiri) berhasil dihapus.\n";
         } else {
             /* Kasus 3: 2 Anak (menggunakan mostLeft dari subtree kanan) */
+            jenisKasus = "2 anak via successor";
             adrPenyewa succ = mostLeft(T->right);
+            string namaSucc = succ->info.namaPenyewa;
 
-            /* Hapus child list T lama agar memori terbebas */
+            /* Hapus Child Singly Linked List T lama agar memori terbebas */
             delAllAlat(T->daftarAlat);
 
             /* Salin data info dari successor */
             T->info = succ->info;
 
-            /* Pindahkan child list successor ke T */
+            /* Pindahkan Child Singly Linked List successor ke T */
             T->daftarAlat = succ->daftarAlat;
-            succ->daftarAlat.first = Nil; // Lepas kepemilikan alat dari successor
+            succ->daftarAlat.first = Nil; /* Lepas kepemilikan alat dari successor */
 
-            /* Hapus node successor secara rekursif dari subtree kanan */
-            deleteNodePenyewa(T->right, succ->info.namaPenyewa);
-            cout << "[BERHASIL] Node penyewa \"" << nama << "\" (2 anak via successor) berhasil dihapus.\n";
+            /* Hapus node successor secara rekursif dari subtree kanan tanpa mencetak output */
+            bool dummyBerhasil = false;
+            string dummyKasus = "";
+            helperDeleteNodePenyewa(T->right, namaSucc, dummyBerhasil, dummyKasus);
         }
+    }
+}
+
+/* I.S. T terdefinisi, nama terdefinisi
+   F.S. Jika node dengan namaPenyewa == nama ditemukan, node tersebut dihapus dari BST T
+        (menangani kasus: node daun, node 1 anak, atau node 2 anak menggunakan mostLeft successor).
+        Memori node beserta daftar alatnya didealokasikan, dan pesan status dicetak tepat satu kali */
+void deleteNodePenyewa(BinTree &T, string nama) {
+    /* Logika:
+       - Delegasikan proses pencarian & penghapusan rekursif ke helperDeleteNodePenyewa
+         agar tidak terjadi pencetakan ganda pada kasus node 2 anak.
+       - Cetak pesan [BERHASIL] atau [GAGAL] satu kali saja di fungsi utama ini. */
+    bool berhasil = false;
+    string jenisKasus = "";
+    helperDeleteNodePenyewa(T, nama, berhasil, jenisKasus);
+
+    if (berhasil) {
+        cout << "[BERHASIL] Node penyewa \"" << nama << "\" (" << jenisKasus << ") berhasil dihapus.\n";
+    } else {
+        cout << "[GAGAL] Data penyewa dengan nama \"" << nama << "\" tidak ditemukan dalam pohon!\n";
     }
 }
 
@@ -736,7 +739,9 @@ void viewDanHitungByKategori(BinTree T, string kategori) {
     cout << "------------------------------------------------------------------------\n";
 }
 
-/* Helper rekursif untuk mengumpulkan data statistik durasi */
+/* I.S. T terdefinisi, variabel akumulator statistik terinisialisasi
+   F.S. Mengumpulkan data durasi maksimum, minimum (mendukung nilai kembar/tie), total durasi,
+        dan jumlah penyewa aktif (> 0 hari) melalui traversal In-Order BST */
 static void helperKumpulStatistik(BinTree T, int &maxDurasi, int &minDurasi, 
                                   long long &sumDurasi, int &countValid, 
                                   string &namaMax, string &namaMin) {
@@ -751,10 +756,15 @@ static void helperKumpulStatistik(BinTree T, int &maxDurasi, int &minDurasi,
             if (T->info.durasiSewa > maxDurasi) {
                 maxDurasi = T->info.durasiSewa;
                 namaMax = T->info.namaPenyewa;
+            } else if (T->info.durasiSewa == maxDurasi) {
+                namaMax += ", " + T->info.namaPenyewa;
             }
+
             if (T->info.durasiSewa < minDurasi) {
                 minDurasi = T->info.durasiSewa;
                 namaMin = T->info.namaPenyewa;
+            } else if (T->info.durasiSewa == minDurasi) {
+                namaMin += ", " + T->info.namaPenyewa;
             }
         }
 
@@ -768,7 +778,8 @@ static void helperKumpulStatistik(BinTree T, int &maxDurasi, int &minDurasi,
 void tampilkanStatistikDurasi(BinTree T) {
     /* Logika:
        - Telusuri seluruh node BST.
-       - Catat durasi maksimum, durasi minimum (mengabaikan durasi 0), dan akumulasi total durasi.
+       - Gunakan INT_MAX sebagai batas awal minDurasi agar aman untuk nilai durasi besar.
+       - Catat durasi maksimum, durasi minimum (mengabaikan durasi 0), termasuk jika ada nama kembar (tie).
        - Hitung rata-rata = total durasi / total penyewa aktif. */
     if (isEmptyTree(T)) {
         cout << "[INFO] Tree kosong, belum ada data untuk menghitung statistik durasi.\n";
@@ -776,7 +787,7 @@ void tampilkanStatistikDurasi(BinTree T) {
     }
 
     int maxDurasi = -1;
-    int minDurasi = 999999;
+    int minDurasi = INT_MAX;
     long long sumDurasi = 0;
     int countValid = 0;
     string namaMax = "-";
@@ -813,11 +824,12 @@ static void helperCariJumlahAlat(BinTree T, int targetJumlah, int &foundCount) {
 }
 
 /* I.S. T dan targetJumlah terdefinisi
-   F.S. Menghitung jumlah node di child MLL tiap penyewa, lalu menampilkan penyewa
+   F.S. Menghitung jumlah node di Child Singly Linked List tiap penyewa, lalu menampilkan penyewa
         yang memiliki jumlah jenis perlengkapan tepat sesuai targetJumlah */
 void cariByJumlahAlat(BinTree T, int targetJumlah) {
-    /* Logika: Traversal BST, hitung node pada sub-list daftarAlat tiap penyewa menggunakan hitungJumlahJenisAlat.
-               Tampilkan penyewa yang jumlah jenis perlengkapannya tepat sama dengan targetJumlah */
+    /* Logika: Traversal BST, hitung node pada Child Singly Linked List daftarAlat tiap penyewa
+               menggunakan hitungJumlahJenisAlat. Tampilkan penyewa yang jumlah jenis perlengkapannya
+               tepat sama dengan targetJumlah */
     cout << "\n=== HASIL PENCARIAN PENYEWA DENGAN " << targetJumlah << " JENIS PERLENGKAPAN ===\n";
     int count = 0;
     helperCariJumlahAlat(T, targetJumlah, count);

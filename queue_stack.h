@@ -17,6 +17,9 @@ struct infotypeQueue {
     string namaPenyewa;   /* Nama penyewa yang mengembalikan alat */
     string ringkasanAlat; /* Ringkasan/daftar nama alat yang dikembalikan */
     string statusCek;     /* Status: "Menunggu Cek", "Sedang Dicuci", "Selesai Bersih" */
+    string kategoriPaket; /* Paket yang disewa (untuk arsip ke Stack setelah inspeksi selesai) */
+    int durasiSewa;       /* Durasi sewa dalam hari */
+    long long totalBiaya; /* Total biaya sewa (Rupiah) */
 };
 
 typedef struct ElmQueue *adrQueue;
